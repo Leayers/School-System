@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="log.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+   <title>SMS</title>
+</head>
+<body>
+  <div class="form-page" id="login-page" style="display: block;">   
+    <div class="card">
+      <h2>LOG IN</h2>
+      <div class="greeting">Log In Your Account</div>
+
+      
+         <form action="STDM.html">
+        <div class="input-group">
+          <label>Admin</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><ion-icon name="people"></ion-icon></span>
+            <input type="admin" placeholder="admin" required>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><ion-icon name="lock-closed"></ion-icon></span>
+            <input type="password" placeholder="········" required>
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="remember-solo">
+          <label for="remember-solo">keep me logged in</label>
+        </div>
+        <button class="btn" type="submit">log in</button>
+        <div class="footnote">
+          <a href="#">forgot password?</a>  ·  <a href="#">help</a>
+        </div>
+      </form>
+
+      <!-- separate REGISTER link — goes to register "page" -->
+      <div class="switch-link">
+        no account? <a href="#" id="gotoRegister">register here</a>
+      </div>
+
+      <hr>
+      <div class="separator-note">
+        <span class="alert-note"></span>
+      </div>
+    </div>
+  </div>
+
+ 
+  <div class="form-page" id="register-page" style="display: none;">   
+    <div class="card">
+      <form action="">
+      <h2>REGISTER</h2>
+      <div class="greeting">create account</div>
+
+      <form id="registerFormSeparate" onsubmit="return false;">
+        <div class="input-group">
+          <label>User Name</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><ion-icon name="person-outline"></ion-icon></span>
+            <input type="text" placeholder="Mev" required>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Email</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><ion-icon name="mail-outline"></ion-icon></span>
+            <input type="email" placeholder="lee@03.com" required>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon"><ion-icon name="lock-closed-outline"></ion-icon></span>
+            <input type="password" placeholder="......" required>
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Confirm Password</label>
+          <div class="input-wrapper">
+            <span class="input-icon">✓</span>
+            <input type="password" placeholder="re-enter password" required>
+          </div>
+        </div>
+
+        <div class="checkbox-row" style="margin-top: 0.5rem;">
+          <input type="checkbox" id="terms-solo" required>
+          <label for="terms-solo">I agree to <a href="#">terms</a> and <a href="#">privacy</a>.</label>
+        </div>
+
+        <button class="btn btn-register" type="submit">sign up</button>
+        <div class="footnote">
+          already registered? <a href="#" id="gotoLogin">log in</a>
+        </div>
+        <div class="switch-link">
+       <a href="#" id="gotoRegister">register</a>
+      </div>
+      </form>
+
+      <hr>
+      <div class="separator-note">
+        <span class="alert-note"></span>
+      </div>
+    </div>
+  </div>
+  </form>
+
+  <!-- tiny script: separate pages + demo alerts (no data sent) -->
+  <script>
+    (function() {
+      // ----- PAGE SWITCHING (simulate two separate pages) -----
+      const loginPage = document.getElementById('login-page');
+      const registerPage = document.getElementById('register-page');
+      // helper to show login and hide register
+      function showLogin() {
+        loginPage.style.display = 'block';
+        registerPage.style.display = 'none';
+      }
+
+      // helper to show register and hide login
+      function showRegister() {
+        loginPage.style.display = 'none';
+        registerPage.style.display = 'block';
+      }
+
+      // get the two trigger links (they are inside each "page")
+      const goToRegisterLink = document.getElementById('gotoRegister');
+      const goToLoginLink = document.getElementById('gotoLogin');
+
+      goToRegisterLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        showRegister();
+      });
+
+      goToLoginLink.addEventListener('click', function(e) {
+        e.preventDefault();
+        showLogin();
+      });
+
+      // ----- LOGIN FORM  -----
+      const loginForm = document.getElementById('loginFormSeparate');
+      loginForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const emailInp = loginForm.querySelector('input[type="email"]');
+        const passInp = loginForm.querySelector('input[type="password"]');
+        if (!emailInp.value.trim() || !passInp.value) {
+          alert('Both email and password are required (login page).');
+        } else {
+          alert(`Login (separate page)\nHello ${emailInp.value}`);
+        }
+      });
+
+
+      // ----- REGISTER FORM  -----
+      const registerForm = document.getElementById('registerFormSeparate');
+      registerForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = registerForm.querySelector('input[type="text"]');
+        const email = registerForm.querySelector('input[type="email"]');
+        const passFields = registerForm.querySelectorAll('input[type="password"]');
+        const pass = passFields[0];
+        const confirmPass = passFields[1];
+        const terms = document.getElementById('terms-solo');
+
+        if (!name.value.trim() || !email.value.trim() || !pass.value || !confirmPass.value) {
+          alert('Please fill in all fields (register page).');
+          return;
+        }
+        if (pass.value !== confirmPass.value) {
+          alert('Passwords do not match.');
+          return;
+        }
+        if (!terms.checked) {
+          alert('You must accept the terms to register.');
+          return;
+        }
+        alert(`sWelcome, ${name.value.split(' ')[0]}! (registration— separate page)`);
+      });
+
+      // make sure forgot password / help links don't reload (just demo)
+      const demoLinks = document.querySelectorAll('.footnote a, .checkbox-row a, .switch-link a');
+      demoLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          const href = link.getAttribute('href');
+          // only prevent if it's a "#" or internal dummy link (avoid breaking navigation between pages)
+          if (href === '#' || href.startsWith('#') || link.id === 'gotoRegister' || link.id === 'gotoLogin') {
+            // goto links already handled; but keep for any other #
+            if (!link.id) e.preventDefault(); 
+          }
+        });
+      });
+    })();
+  </script>
+<script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+<script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  <!-- note: both pages are completely independent, only one visible at a time.
+       they behave like two separate routes (login / register) with smooth switch. -->
+</body>
+</html>

@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <link rel="stylesheet" href="style.css">
+     <title>SMS</title>
+</head>
+<style></style>
+<body>
+    <div class="glow-panel">
+   <div class="glow-panel">
+        <div class="glow-header">
+            <h1>Student Management System</h1>
+            <p>• add • display • search • update • delete • exit •</p>
+        </div>
+        <div class="grid-2">
+            <div class="card">
+                <h2>ADD STUDENT</h2>
+                <input type="text" id="sid" class="input-glow" placeholder="Student ID" autocomplete="off">
+                <input type="text" id="sname" class="input-glow" placeholder="Full Name">
+                <input type="text" id="course" class="input-glow" placeholder="Course ">
+                <input type="text" id="year" class="input-glow" placeholder="Year">
+                <input type="number" id="age" class="input-glow" placeholder="Age">
+                <button class="btn" id="addBtn"> ADD STUDENT</button>
+                <div class="status-msg" id="addStatus"></div>
+            </div>
+            <div class="card">
+                <h2>🔍SEARCH STUDENT</h2>
+                <input type="text" id="searchBox" class="input-glow" placeholder="enter ID or Name ...">
+                <div class="action-group">
+                    <button class="btn small" id="searchBtn">🔎SEARCH</button>
+                    <button class="btn small warning" id="clearSearchBtn">clear</button>
+                </div>
+                <div class="status-msg" id="searchStatus"></div>
+            </div>
+        </div>
+        <div class="card" style="border-radius: 2rem; margin-bottom: 10px;">
+            <h2>STUDENTS RECORDS</h2>
+            <div class="table-wrapper" id="tableWrapper">
+                <table id="studentTable">
+                    <thead>
+                        <tr><th>ID</th><th>Full Name</th><th>Course</th><th>Year</th><th>Age</th><th>actions</th></tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div class="status-msg" id="displayMsg">Showing all records</div>
+        </div>
+        <div class="update-panel" id="updatePanel">
+            <h2 style="color: #ffbb66; margin-bottom: 12px;">UPDATE STUDENT</h2>
+            <div class="inline-inputs">
+                <input type="text" id="updateId" class="input-glow small-input" placeholder="Student ID to edit">
+                <input type="text" id="updateCourse" class="input-glow small-input" placeholder="new course">
+                <input type="text" id="updateYear" class="input-glow small-input" placeholder="new year">
+                <input type="number" id="updateAge" class="input-glow small-input" placeholder="new age">
+                <button class="btn warning" id="updateBtn">UPDATE</button>
+            </div>
+            <div class="status-msg" id="updateStatus"></div>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-top: 20px;">
+            <div style="display: flex; gap: 15px;">
+                <input type="text" id="deleteId" class="input-glow" style="width: 240px;" placeholder="ID to delete">
+                <button class="btn danger" id="deleteBtn">DELETE RECORD</button>
+            </div>
+            <div class="exit-area">
+                <button class="btn btn-exit" id="exitBtn">EXIT PROGRAM</button>
+            </div>
+        </div>
+        <div class="status-msg" id="globalMsg"></div>
+    </div>
+
+     <div class="">
+         <form action="Login.html">
+       <br><button type="submit">Logout</button><br>
+    </div>
+</form>
+    <script>
+        (function() {
+            let students = [
+                
+            ];
+
+            const tbody = document.getElementById('tableBody');
+            const addBtn = document.getElementById('addBtn');
+            const sidInp = document.getElementById('sid');
+            const nameInp = document.getElementById('sname');
+            const courseInp = document.getElementById('course');
+            const yearInp = document.getElementById('year');
+            const ageInp = document.getElementById('age');
+            const addStatus = document.getElementById('addStatus');
+
+            const searchBox = document.getElementById('searchBox');
+            const searchBtn = document.getElementById('searchBtn');
+            const clearSearchBtn = document.getElementById('clearSearchBtn');
+            const searchStatus = document.getElementById('searchStatus');
+
+            const updateId = document.getElementById('updateId');
+            const updateCourse = document.getElementById('updateCourse');
+            const updateYear = document.getElementById('updateYear');
+            const updateAge = document.getElementById('updateAge');
+            const updateBtn = document.getElementById('updateBtn');
+            const updateStatus = document.getElementById('updateStatus');
+
+            const deleteId = document.getElementById('deleteId');
+            const deleteBtn = document.getElementById('deleteBtn');
+
+            const exitBtn = document.getElementById('exitBtn');
+            const globalMsg = document.getElementById('globalMsg');
+            const displayMsg = document.getElementById('displayMsg');
+
+            function setGlobalMessage(msg, isGood = true) {
+                globalMsg.textContent = msg;
+                globalMsg.style.color = isGood ? '#a0ffc0' : '#ffa0b0';
+                setTimeout(() => { if (globalMsg.textContent === msg) globalMsg.textContent = ''; }, 3000);
+            }
+
+            function renderTable(filteredArray = null) {
+                const data = filteredArray || students;
+                if (data.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:30px; color:#9cf;">no records</td></tr>`;
+                    if (!filteredArray) displayMsg.textContent = 'No students stored';
+                    return;
+                }
+                let html = '';
+                data.forEach(s => {
+                    html += `<tr>
+                        <td><span class="glow-text">${escapeHtml(s.id)}</span></td>
+                        <td>${escapeHtml(s.name)}</td>
+                        <td>${escapeHtml(s.course)}</td>
+                        <td>${escapeHtml(s.year)}</td>
+                        <td>${escapeHtml(s.age)}</td>
+                        <td>
+                            <button class="btn small" onclick="window.fillUpdate('${escapeHtml(s.id)}')">✎ edit</button>
+                            <button class="btn small danger" onclick="window.requestDelete('${escapeHtml(s.id)}')">✕ del</button>
+                        </td>
+                    </tr>`;
+                });
+                tbody.innerHTML = html;
+                if (!filteredArray) displayMsg.textContent = `showing all ${students.length} students `;
+            }
+            function escapeHtml(unsafe) {
+                if (!unsafe) return '';
+                return String(unsafe).replace(/[&<>"]/g, function(m) {
+                    if (m === '&') return '&amp;'; 
+                    if (m === '<') return '&lt;'; 
+                    if (m === '>') return '&gt;'; 
+                    if (m === '"') return '&quot;';
+                    return m;
+                });
+            }
+            
+            window.fillUpdate = function(id) {
+                const student = students.find(s => s.id === id);
+                if (student) {
+                    updateId.value = student.id;
+                    updateCourse.value = student.course;
+                    updateYear.value = student.year;
+                    updateAge.value = student.age;
+                    updateStatus.textContent = `selected "${student.name}" for update`;
+                    updateStatus.style.color = '#a0ffc0';
+                } else {
+                    updateStatus.textContent = 'Student not found';
+                    updateStatus.style.color = '#ffa0b0';
+                }
+            };
+
+            window.requestDelete = function(id) {
+                deleteId.value = id;
+                // Optional: highlight or show message
+                globalMsg.textContent = `Ready to delete student ${id}. Click DELETE RECORD to confirm.`;
+                globalMsg.style.color = '#ffa0b0';
+                setTimeout(() => {
+                    if (globalMsg.textContent.includes('Ready to delete')) {
+                        globalMsg.textContent = '';
+                    }
+                }, 4000);
+            };
+
+            // ---------- ADD student ----------
+            addBtn.addEventListener('click', () => {
+                // Get values and trim
+                const id = sidInp.value ? sidInp.value.trim() : '';
+                const name = nameInp.value ? nameInp.value.trim() : '';
+                const course = courseInp.value ? courseInp.value.trim() : '';
+                const year = yearInp.value ? yearInp.value.trim() : '';
+                const age = ageInp.value ? ageInp.value.trim() : '';
+
+                // Validation
+                if (!id || !name || !course || !year || !age) {
+                    addStatus.textContent = 'All fields are required!';
+                    addStatus.style.color = '#ffa0b0';
+                    return;
+                }
+
+                // Check if ID already exists
+                if (students.some(s => s.id === id)) {
+                    addStatus.textContent = 'Student ID must be unique!';
+                    addStatus.style.color = '#ffa0b0';
+                    return;
+                }
+
+                // Validate age is a positive number
+                const ageNum = Number(age);
+                if (isNaN(ageNum) || ageNum <= 0 || ageNum > 120) {
+                    addStatus.textContent = 'Please enter a valid age (1-120)';
+                    addStatus.style.color = '#ffa0b0';
+                    return;
+                }
+
+                 const yearNum = Number(year);
+                if (isNaN(yearNum) || yearNum <= 0 || yearNum > 4) {
+                    addStatus.textContent = 'Please enter a valid year (1-4)';
+                    addStatus.style.color = '#ffa0b0';
+                    return;
+                }
+
+
+                
+
+                // Add new student
+                students.push({ 
+                    id: id, 
+                    name: name, 
+                    course: course, 
+                    year: year, 
+                    age: ageNum 
+                });
+                
+                // Clear input fields
+                sidInp.value = '';
+                nameInp.value = '';
+                courseInp.value = '';
+                yearInp.value = '';
+                ageInp.value = '';
+            
+                addStatus.textContent = `Student ${id} added successfully!`;
+                addStatus.style.color = '#a0ffc0';
+                
+                searchBox.value = '';
+                searchStatus.textContent = '';
+            
+                renderTable();
+                
+                setGlobalMessage(`Student ${name} (${id}) added`);
+               
+                setTimeout(() => {
+                    if (addStatus.textContent.includes('added')) {
+                        addStatus.textContent = '';
+                    }
+                }, 3000);
+            });
+
+            function performSearch() {
+                const query = searchBox.value.trim().toLowerCase();
+                if (!query) {
+                    searchStatus.textContent = 'Enter something to search';
+                    searchStatus.style.color = '#b2ebff';
+                    renderTable();
+                    return;
+                }
+                const filtered = students.filter(s => 
+                    s.id.toLowerCase().includes(query) || s.name.toLowerCase().includes(query)
+                );
+                if (filtered.length === 0) {
+                    searchStatus.textContent = 'No matching student found';
+                    searchStatus.style.color = '#ffa0b0';
+                    renderTable([]); 
+                } else {
+                    searchStatus.textContent = `Found ${filtered.length} student(s)`;
+                    searchStatus.style.color = '#a0ffc0';
+                    renderTable(filtered);
+                }
+            }
+
+            searchBtn.addEventListener('click', performSearch);
+            
+            searchBox.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            
+            clearSearchBtn.addEventListener('click', () => {
+                searchBox.value = '';
+                searchStatus.textContent = '';
+                renderTable(); 
+            });
+
+            updateBtn.addEventListener('click', () => {
+                const id = updateId.value.trim();
+                if (!id) {
+                    updateStatus.textContent = 'Enter student ID to update';
+                    updateStatus.style.color = '#ffa0b0';
+                    return;
+                }
+                
+                const student = students.find(s => s.id === id);
+                if (!student) {
+                    updateStatus.textContent = 'ID not found';
+                    updateStatus.style.color = '#ffa0b0';
+                    return;
+                }
+
+                const newCourse = updateCourse.value.trim();
+                const newYear = updateYear.value.trim();
+                const newAge = updateAge.value.trim();
+                
+                let updated = false;
+
+                if (newCourse) {
+                    student.course = newCourse;
+                    updated = true;
+                }
+                if (newYear) {
+                    student.year = newYear;
+                    updated = true;
+                }
+                if (newAge) {
+                    const ageNum = Number(newAge);
+                    if (!isNaN(ageNum) && ageNum > 0 && ageNum < 120) {
+                        student.age = ageNum;
+                        updated = true;
+                    } else {
+                        updateStatus.textContent = 'Invalid age value';
+                        updateStatus.style.color = '#ffa0b0';
+                        return;
+                    }
+                }
+
+                if (updated) {
+                    renderTable();
+                    updateStatus.textContent = `Student ${id} updated successfully`;
+                    updateStatus.style.color = '#a0ffc0';
+                    
+                    setTimeout(() => {
+                        updateId.value = '';
+                        updateCourse.value = '';
+                        updateYear.value = '';
+                        updateAge.value = '';
+                        updateStatus.textContent = '';
+                    }, 2000);
+                } else {
+                    updateStatus.textContent = 'No changes made (enter at least one field)';
+                    updateStatus.style.color = '#ffa0b0';
+                }
+            });
+
+            deleteBtn.addEventListener('click', () => {
+                const id = deleteId.value.trim();
+                if (!id) {
+                    setGlobalMessage('Provide an Student ID to delete', false);
+                    return;
+                }
+                
+                const index = students.findIndex(s => s.id === id);
+                if (index === -1) {
+                    setGlobalMessage('No student with that ID', false);
+                    return;
+                }
+                
+                const deletedStudent = students[index];
+                students.splice(index, 1);
+                renderTable();
+                setGlobalMessage(`Student ${deletedStudent.name} (${id}) deleted`);
+                deleteId.value = '';
+                
+                if (searchBox.value.trim()) {
+                    searchBox.value = '';
+                    searchStatus.textContent = '';
+                }
+            });
+
+            exitBtn.addEventListener('click', () => {
+                // Clear all data
+                students = [];
+                renderTable();
+                
+                // Clear all inputs
+                const inputs = document.querySelectorAll('input');
+                inputs.forEach(inp => inp.value = '');
+                
+                // Clear all status messages
+                addStatus.textContent = '';
+                searchStatus.textContent = '';
+                updateStatus.textContent = '';
+                
+                // Set exit message
+                globalMsg.innerHTML = 'PROGRAM EXITED ';
+                globalMsg.style.color = '#ffd966';
+                
+                // Disable all interactive buttons except exit
+                const btns = document.querySelectorAll('button:not(#exitBtn)');
+                btns.forEach(b => b.disabled = true);
+                
+                // Change exit button text
+                exitBtn.textContent = 'REFRESH TO RESTART';
+            });
+
+            // initial render
+            renderTable();
+        })();
+    </script>
+    </head>
+    <html>
